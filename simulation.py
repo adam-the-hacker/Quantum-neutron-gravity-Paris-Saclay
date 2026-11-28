@@ -13,6 +13,7 @@ x_imp, t_imp, psi_imp = schrodinger_semi_imp(0,1,100,200,1.3,V, psi0)
 
 # Densité de probabilité
 rho = np.abs(psi_imp)**2
+
 plt.plot(x_imp, rho[:, 0], label="t = 0 (départ)")
 plt.plot(x_imp, rho[:, len(t_imp)//4], label="t = T/4")
 plt.plot(x_imp, rho[:, len(t_imp)//2], label="t = T/2")
@@ -25,12 +26,33 @@ plt.savefig('puits_inf.png', dpi=300)
 plt.show()
 
 
-# Si on veut voire la corde de guitare : rho = np.real(psi_imp) et ax.set_ylim(-2, 2)
-# Explicite : x_exp, t_exp, psi_exp = schrodinger_exp(0,1,100,20000,1.3,V, psi0)
-# plt.plot(x_exp, np.abs(psi_exp)**2)
+# Si on veut voire la corde de guitare :
+psi_re = np.real(psi_imp)
+plt.plot(x_imp, psi_re[:, 0], label="t = 0 (départ)")
+plt.plot(x_imp, psi_re[:, len(t_imp)//4], label="t = T/4")
+plt.plot(x_imp, psi_re[:, len(t_imp)//2], label="t = T/2")
+plt.plot(x_imp, psi_re[:, -1], label="t = T (fin)")
+plt.xlabel("x")
+plt.ylabel(r"$\Re(\psi(x,t))$")
+plt.ylim(-2, 2)
+plt.title(r"Partie réelle $\Re(\psi)$ : Corde de guitare")
+plt.legend()
+plt.grid(True)
+plt.savefig('corde_guitare.png', dpi=300)
+plt.show()
 
+# Densité avec Explicite :
+x_exp, t_exp, psi_exp = schrodinger_exp(0, 1, 10, 1000, 1, V, psi0)
+plt.plot(x_exp, np.abs(psi_exp)**2)
+plt.xlabel("x")
+plt.title("Instabilité du schéma d'Euler explicite (m=10, n=1000, T=1)")
+plt.ylabel(r"$|\psi(x,t)|^2$")
+plt.grid(True)
+plt.savefig('puits_inf_expl.png', dpi=300)
+plt.show()
 
 # Animation
+rho = np.abs(psi_imp)**2
 fig, ax = plt.subplots(figsize=(8, 5))
 ligne, = ax.plot(x_imp, rho[:, 0] , 'b-', lw=2)
 
@@ -103,6 +125,28 @@ ani.save('neutron.gif', writer='pillow', fps=30)
 plt.show()
 
 
+instants = [0.0, 2.45, 4.15, 9.15, 14.15, 29.15]
+fig, axes = plt.subplots(2, 3, figsize=(12, 6), sharex=True, sharey=True)
+
+for ax, t_cible in zip(axes.flat, instants):
+    idx = np.argmin(np.abs(t - t_cible))
+    ax.plot(z, rho[:, idx], 'b-', lw=1.8)
+    ax.set_title(f"t = {t[idx]:.2f}")
+    ax.set_xlim(0, 20)
+    ax.set_ylim(0, 0.62)
+    ax.grid(True)
+
+for ax in axes[1, :]:
+    ax.set_xlabel("z")
+for ax in axes[:, 0]:
+    ax.set_ylabel(r"$|\psi(z,t)|^2$")
+
+fig.suptitle("Évolution de la densité de probabilité du neutron à 6 instants clés")
+plt.tight_layout()
+plt.savefig('neutron_snapshots.png', dpi=300)
+plt.show()
+
+
 def rebond_classique(t, z0, g=1.0):
     tau = np.sqrt(2 * z0 / g)
     t_p = np.mod(t, 2 * tau)
@@ -144,6 +188,7 @@ def moy(psi):
     return np.real(np.sum(np.conj(psi)*p_psi, axis=0)*dz)
 
 v0 = moy(psi)[0]
+print("v0 =", v0)
 # <p^2> = <psi|p^2|psi> = <p* psi | p psi> = |p psi|^2 = |dpsi/dz|^2
 delta_p = (np.sum(np.abs(p_psi)**2, axis=0)*dz - moy(psi)**2)**0.5
 
