@@ -13,7 +13,7 @@ x_imp, t_imp, psi_imp = schrodinger_semi_imp(0,1,100,200,1.3,V, psi0)
 
 # Densité de probabilité
 rho = np.abs(psi_imp)**2
-
+plt.figure()
 plt.plot(x_imp, rho[:, 0], label="t = 0 (départ)")
 plt.plot(x_imp, rho[:, len(t_imp)//4], label="t = T/4")
 plt.plot(x_imp, rho[:, len(t_imp)//2], label="t = T/2")
@@ -22,11 +22,13 @@ plt.xlabel("x")
 plt.ylabel(r"$|\psi(x,t)|^2$")
 plt.title("Profils de densité dans le puits infini")
 plt.legend()
+plt.grid(True)
 plt.savefig('puits_inf.png', dpi=300)
 plt.show()
 
 
 # Si on veut voire la corde de guitare :
+plt.figure()
 psi_re = np.real(psi_imp)
 plt.plot(x_imp, psi_re[:, 0], label="t = 0 (départ)")
 plt.plot(x_imp, psi_re[:, len(t_imp)//4], label="t = T/4")
@@ -43,6 +45,7 @@ plt.show()
 
 # Densité avec Explicite :
 x_exp, t_exp, psi_exp = schrodinger_exp(0, 1, 10, 1000, 1, V, psi0)
+plt.figure()
 plt.plot(x_exp, np.abs(psi_exp)**2)
 plt.xlabel("x")
 plt.title("Instabilité du schéma d'Euler explicite (m=10, n=1000, T=1)")
